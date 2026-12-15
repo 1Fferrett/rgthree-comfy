@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { RgthreeBaseVirtualNode } from "./base_node.js";
 import { rgthree } from "./rgthree.js";
-import { PassThroughFollowing, addConnectionLayoutSupport, addMenuItem, getConnectedInputNodes, getConnectedInputNodesAndFilterPassThroughs, getConnectedOutputNodes, getConnectedOutputNodesAndFilterPassThroughs, } from "./utils.js";
+import { PassThroughFollowing, addConnectionLayoutSupport, addMenuItem, getConnectedInputNodes, getConnectedInputNodesAndFilterPassThroughs, getConnectedOutputNodes, getConnectedOutputNodesAndFilterPassThroughs, scheduleDirtyCanvas, } from "./utils.js";
 export class BaseAnyInputConnectedNode extends RgthreeBaseVirtualNode {
     constructor(title = BaseAnyInputConnectedNode.title) {
         super(title);
@@ -125,10 +125,7 @@ export class BaseAnyInputConnectedNode extends RgthreeBaseVirtualNode {
             const rows = Math.max(((_a = this.inputs) === null || _a === void 0 ? void 0 : _a.length) || 0, ((_b = this.outputs) === null || _b === void 0 ? void 0 : _b.length) || 0, 1) - 1;
             size[1] = size[1] - rows * LiteGraph.NODE_SLOT_HEIGHT;
         }
-        setTimeout(() => {
-            var _a;
-            (_a = this.graph) === null || _a === void 0 ? void 0 : _a.setDirtyCanvas(true, true);
-        }, 16);
+        scheduleDirtyCanvas(this.graph);
         return size;
     }
     onConnectOutput(outputIndex, inputType, inputSlot, inputNode, inputIndex) {
