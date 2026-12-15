@@ -2,6 +2,7 @@ import { app } from "../../scripts/app.js";
 import { RgthreeBaseVirtualNode } from "./base_node.js";
 import { NodeTypesString } from "./constants.js";
 import { rgthree } from "./rgthree.js";
+import { showNodePropertiesPanel } from "./utils.js";
 export class Label extends RgthreeBaseVirtualNode {
     constructor(title = Label.title) {
         super(title);
@@ -33,8 +34,11 @@ export class Label extends RgthreeBaseVirtualNode {
         const processedTitle = ((_c = this.title) !== null && _c !== void 0 ? _c : "").replace(/\\n/g, "\n").replace(/\n*$/, "");
         const lines = processedTitle.split("\n");
         const maxWidth = Math.max(...lines.map((s) => ctx.measureText(s).width));
-        this.size[0] = maxWidth + padding * 2;
-        this.size[1] = this.getPropNumber("fontSize", 1) * lines.length + padding * 2;
+        const newWidth = Math.ceil(maxWidth + padding * 2);
+        const newHeight = Math.ceil(this.getPropNumber("fontSize", 1) * lines.length + padding * 2);
+        if (this.size[0] !== newWidth || this.size[1] !== newHeight) {
+            this.size = [newWidth, newHeight];
+        }
         const angleDeg = parseInt(String((_d = this.properties["angle"]) !== null && _d !== void 0 ? _d : 0)) || 0;
         if (angleDeg) {
             const cx = this.size[0] / 2;
@@ -70,7 +74,7 @@ export class Label extends RgthreeBaseVirtualNode {
         ctx.restore();
     }
     onDblClick(event, pos, canvas) {
-        LGraphCanvas.active_canvas.showShowNodePanel(this);
+        showNodePropertiesPanel(this);
     }
     onShowCustomPanelInfo(panel) {
         var _a, _b;

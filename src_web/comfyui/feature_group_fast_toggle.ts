@@ -62,11 +62,23 @@ app.registerExtension({
      * LiteGraph won't call `drawGroups` unless the canvas is dirty. Other nodes will do this, but
      * in small workflows, we'll want to trigger it dirty so we can be drawn if we're in hover mode.
      */
+    // Only mark the canvas dirty when the hovered group actually changes. Unconditionally dirtying
+    // the canvas every tick is wasteful in classic mode and very expensive in Nodes 2.0, where each
+    // dirty frame re-draws every visible custom widget.
+    let lastHoverGroup: TLGraphGroup | null = null;
     setInterval(() => {
       if (
-        CONFIG_SERVICE.getFeatureValue("group_header_fast_toggle.enabled") &&
-        CONFIG_SERVICE.getFeatureValue("group_header_fast_toggle.show") !== "always"
+        !CONFIG_SERVICE.getFeatureValue("group_header_fast_toggle.enabled") ||
+        CONFIG_SERVICE.getFeatureValue("group_header_fast_toggle.show") === "always"
       ) {
+        lastHoverGroup = null;
+        return;
+      }
+      const e = rgthree.lastCanvasMouseEvent;
+      const graph = app.canvas?.graph as TLGraph | null;
+      const hoverGroup = (e && graph?.getGroupOnPos(e.canvasX, e.canvasY)) || null;
+      if (hoverGroup !== lastHoverGroup) {
+        lastHoverGroup = hoverGroup;
         app.canvas.setDirty(true, true);
       }
     }, 250);

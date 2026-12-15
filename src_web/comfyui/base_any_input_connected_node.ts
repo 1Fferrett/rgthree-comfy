@@ -24,6 +24,7 @@ import {
   getConnectedInputNodesAndFilterPassThroughs,
   getConnectedOutputNodes,
   getConnectedOutputNodesAndFilterPassThroughs,
+  scheduleDirtyCanvas,
 } from "./utils.js";
 
 /**
@@ -224,9 +225,7 @@ export class BaseAnyInputConnectedNode extends RgthreeBaseVirtualNode {
       const rows = Math.max(this.inputs?.length || 0, this.outputs?.length || 0, 1) - 1;
       size[1] = size[1] - rows * LiteGraph.NODE_SLOT_HEIGHT;
     }
-    setTimeout(() => {
-      this.graph?.setDirtyCanvas(true, true);
-    }, 16);
+    scheduleDirtyCanvas(this.graph as any);
     return size;
   }
 

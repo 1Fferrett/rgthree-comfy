@@ -2,7 +2,7 @@ import { app } from "../../scripts/app.js";
 import { DynamicContextNodeBase } from "./dynamic_context_base.js";
 import { NodeTypesString } from "./constants.js";
 import { SERVICE as CONTEXT_SERVICE, getContextOutputName, } from "./services/context_service.js";
-import { getConnectedInputNodesAndFilterPassThroughs } from "./utils.js";
+import { addVueNodesOnlyBadge, getConnectedInputNodesAndFilterPassThroughs } from "./utils.js";
 import { debounce, moveArrayItem } from "../../rgthree/common/shared_utils.js";
 import { measureText } from "./utils_canvas.js";
 import { SERVICE as CONFIG_SERVICE } from "./services/config_service.js";
@@ -42,6 +42,16 @@ class DynamicContextSwitchNode extends DynamicContextNodeBase {
         this.addInput("ctx_3", "RGTHREE_DYNAMIC_CONTEXT");
         this.addInput("ctx_4", "RGTHREE_DYNAMIC_CONTEXT");
         this.addInput("ctx_5", "RGTHREE_DYNAMIC_CONTEXT");
+        addVueNodesOnlyBadge(this, () => {
+            const errors = this.outputs.filter((o) => o.rgthree_status === "ERROR").length;
+            const warns = this.outputs.filter((o) => o.rgthree_status === "WARN").length;
+            const parts = [];
+            if (errors)
+                parts.push(`🛑 ${errors} missing`);
+            if (warns)
+                parts.push(`⚠️ ${warns} not in all inputs`);
+            return parts.join("  ");
+        });
         super.onNodeCreated();
     }
     addContextInput(name, type, slot) { }

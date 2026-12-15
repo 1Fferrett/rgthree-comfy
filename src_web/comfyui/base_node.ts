@@ -16,7 +16,11 @@ import {ComfyWidgets} from "scripts/widgets.js";
 import {SERVICE as KEY_EVENT_SERVICE} from "./services/key_events_services.js";
 import {rgthree} from "./rgthree.js";
 import {LogLevel} from "./services/logger_service.js";
-import {addHelpMenuItem} from "./utils.js";
+import {
+  addHelpMenuItem,
+  addPropertiesPanelMenuItemIfMissing,
+  isVueNodesMode,
+} from "./utils.js";
 import {RgthreeHelpDialog} from "rgthree/common/dialog.js";
 import {
   importIndividualNodesInnerOnDragDrop,
@@ -367,6 +371,11 @@ export abstract class RgthreeBaseNode extends LGraphNode {
       super.getExtraMenuOptions?.apply(this, [canvas, options]);
     } else if (this.constructor.nodeType?.prototype?.getExtraMenuOptions) {
       this.constructor.nodeType?.prototype?.getExtraMenuOptions?.apply(this, [canvas, options]);
+    }
+    // Nodes 2.0 drops the "Properties Panel" menu item, but many rgthree nodes are configured via
+    // their properties, so add it back.
+    if (isVueNodesMode()) {
+      addPropertiesPanelMenuItemIfMissing(this, options);
     }
     // If we have help content, then add a menu item.
     const help = this.getHelp() || (this.constructor as any).help;

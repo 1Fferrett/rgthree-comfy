@@ -9,6 +9,7 @@ import {app} from "scripts/app.js";
 import {RgthreeBaseVirtualNode} from "./base_node.js";
 import {NodeTypesString} from "./constants.js";
 import {rgthree} from "./rgthree.js";
+import {showNodePropertiesPanel} from "./utils.js";
 
 /**
  * A label node that allows you to put floating text anywhere on the graph. The text is the `Title`
@@ -80,8 +81,13 @@ export class Label extends RgthreeBaseVirtualNode {
     const lines = processedTitle.split("\n");
 
     const maxWidth = Math.max(...lines.map((s) => ctx.measureText(s).width));
-    this.size[0] = maxWidth + padding * 2;
-    this.size[1] = this.getPropNumber("fontSize", 1) * lines.length + padding * 2;
+    // Only write the size when it changes. In Nodes 2.0, size writes go through the layout store and
+    // re-render the node's DOM, so writing it on every draw causes constant layout churn.
+    const newWidth = Math.ceil(maxWidth + padding * 2);
+    const newHeight = Math.ceil(this.getPropNumber("fontSize", 1) * lines.length + padding * 2);
+    if (this.size[0] !== newWidth || this.size[1] !== newHeight) {
+      this.size = [newWidth, newHeight];
+    }
 
     // Apply rotation around the center, if angle provided
     const angleDeg = parseInt(String(this.properties["angle"] ?? 0)) || 0;
@@ -121,7 +127,7 @@ export class Label extends RgthreeBaseVirtualNode {
 
   override onDblClick(event: CanvasMouseEvent, pos: Point, canvas: TLGraphCanvas) {
     // Since everything we can do here is in the properties, let's pop open the properties panel.
-    LGraphCanvas.active_canvas.showShowNodePanel(this as LGraphNode);
+    showNodePropertiesPanel(this as LGraphNode);
   }
 
   override onShowCustomPanelInfo(panel: HTMLElement) {

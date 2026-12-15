@@ -16,6 +16,7 @@ import {
   changeModeOfNodes,
   getConnectedInputNodesAndFilterPassThroughs,
   getConnectedOutputNodesAndFilterPassThroughs,
+  addVueNodesOnlyBadge,
 } from "./utils.js";
 import {wait} from "rgthree/common/shared_utils.js";
 import {BaseCollectorNode} from "./base_node_collector.js";
@@ -93,6 +94,9 @@ class NodeModeRelay extends BaseCollectorNode {
       shape: LiteGraph.ARROW_SHAPE,
     });
 
+    // Nodes 2.0 doesn't call onDrawForeground, so show the non-default mapping as a badge there.
+    addVueNodesOnlyBadge(this, () => this.getNonDefaultMappingLabel());
+
     setTimeout(() => {
       this.stabilize();
     }, 500);
@@ -112,6 +116,22 @@ class NodeModeRelay extends BaseCollectorNode {
       // Pass "to" since there may be other getters in the way to access this.mode directly.
       this.dispatchModeToRepeater(to);
     }
+  }
+
+  /** Returns a short label of the mapping when it isn't the default, or null. */
+  private getNonDefaultMappingLabel(): string | null {
+    if (
+      this.properties["on_muted_inputs"] !== "MUTE" ||
+      this.properties["on_bypassed_inputs"] !== "BYPASS" ||
+      this.properties["on_any_active_inputs"] != "ACTIVE"
+    ) {
+      return (
+        `MUTE > ${this.properties["on_muted_inputs"]}, ` +
+        `BYPASS > ${this.properties["on_bypassed_inputs"]}, ` +
+        `ACTIVE > ${this.properties["on_any_active_inputs"]}`
+      );
+    }
+    return null;
   }
 
   override onDrawForeground(ctx: CanvasRenderingContext2D, canvas: LGraphCanvas): void {

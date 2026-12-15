@@ -28,9 +28,19 @@ function clickedOnToggleButton(e, group) {
 app.registerExtension({
     name: "rgthree.GroupHeaderToggles",
     async setup() {
+        let lastHoverGroup = null;
         setInterval(() => {
-            if (CONFIG_SERVICE.getFeatureValue("group_header_fast_toggle.enabled") &&
-                CONFIG_SERVICE.getFeatureValue("group_header_fast_toggle.show") !== "always") {
+            var _a;
+            if (!CONFIG_SERVICE.getFeatureValue("group_header_fast_toggle.enabled") ||
+                CONFIG_SERVICE.getFeatureValue("group_header_fast_toggle.show") === "always") {
+                lastHoverGroup = null;
+                return;
+            }
+            const e = rgthree.lastCanvasMouseEvent;
+            const graph = (_a = app.canvas) === null || _a === void 0 ? void 0 : _a.graph;
+            const hoverGroup = (e && (graph === null || graph === void 0 ? void 0 : graph.getGroupOnPos(e.canvasX, e.canvasY))) || null;
+            if (hoverGroup !== lastHoverGroup) {
+                lastHoverGroup = hoverGroup;
                 app.canvas.setDirty(true, true);
             }
         }, 250);

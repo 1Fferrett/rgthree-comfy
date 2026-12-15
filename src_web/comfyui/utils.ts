@@ -409,6 +409,84 @@ function toggleConnectionLabel(cxn: any, hide = true) {
   return cxn;
 }
 
+/**
+ * Whether ComfyUI's "Nodes 2.0" (Vue-rendered nodes) is currently enabled. In this mode LiteGraph
+ * does not draw node bodies/widgets itself (so `onDrawForeground`/`onDrawBackground` are not called
+ * for nodes) and each custom widget is drawn into its own small canvas, re-drawn whenever the main
+ * canvas is marked dirty. Can change at runtime, so always check at call time.
+ */
+export function isVueNodesMode(): boolean {
+  return !!(LiteGraph as any).vueNodesMode;
+}
+
+const pendingDirtyGraphs = new Set<LGraph>();
+let pendingDirtyTimeout: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Schedules a single, coalesced `setDirtyCanvas(true, true)` for the given graph. Some nodes need a
+ * redraw after `computeSize` is called, but `computeSize` can be called many times in a row (and
+ * very often in Nodes 2.0, where it's called as part of DOM layout), so a timer per call quickly
+ * turns into a constant redraw loop.
+ */
+export function scheduleDirtyCanvas(graph: LGraph | null | undefined, ms = 16) {
+  if (!graph) return;
+  pendingDirtyGraphs.add(graph);
+  if (pendingDirtyTimeout) return;
+  pendingDirtyTimeout = setTimeout(() => {
+    pendingDirtyTimeout = null;
+    const graphs = [...pendingDirtyGraphs];
+    pendingDirtyGraphs.clear();
+    for (const g of graphs) {
+      g.setDirtyCanvas(true, true);
+    }
+  }, ms);
+}
+
+/**
+ * Adds a node badge that only shows in Nodes 2.0. Some nodes draw status text in
+ * `onDrawForeground`, which Nodes 2.0 never calls; a badge is the closest Vue-rendered replacement.
+ * In classic mode the badge returns empty text, which LiteGraph treats as invisible, so the original
+ * canvas drawing remains the only thing shown.
+ */
+export function addVueNodesOnlyBadge(
+  node: TLGraphNode,
+  getText: () => string | null | undefined,
+  options: {fgColor?: string; bgColor?: string} = {},
+) {
+  const BadgeCtor = (window as any).LGraphBadge;
+  if (!BadgeCtor || !Array.isArray((node as any).badges)) return;
+  (node as any).badges.push(() => {
+    const text = isVueNodesMode() ? getText() || "" : "";
+    return new BadgeCtor({text, ...options});
+  });
+}
+
+/**
+ * Opens the legacy LiteGraph properties panel for a node. Nodes 2.0 removes the "Properties Panel"
+ * entry from the node context menu (and the new side panel does not edit `node.properties`), but
+ * the panel itself still works, so we can open it directly.
+ */
+export function showNodePropertiesPanel(node: TLGraphNode) {
+  const canvas = (LGraphCanvas.active_canvas ?? app.canvas) as TLGraphCanvas;
+  canvas?.showShowNodePanel(node);
+}
+
+/**
+ * Adds a "Properties Panel" menu item if one isn't already there (as is the case in Nodes 2.0).
+ */
+export function addPropertiesPanelMenuItemIfMissing(
+  node: TLGraphNode,
+  menuOptions: (IContextMenuValue | null)[],
+) {
+  if (menuOptions.some((o) => o?.content === "Properties Panel")) {
+    return;
+  }
+  menuOptions.push({
+    content: "Properties Panel",
+    callback: () => showNodePropertiesPanel(node),
+  } as IContextMenuValue);
+}
+
 export function addHelpMenuItem(
   node: TLGraphNode,
   content: string,

@@ -290,6 +290,49 @@ function toggleConnectionLabel(cxn, hide = true) {
     }
     return cxn;
 }
+export function isVueNodesMode() {
+    return !!LiteGraph.vueNodesMode;
+}
+const pendingDirtyGraphs = new Set();
+let pendingDirtyTimeout = null;
+export function scheduleDirtyCanvas(graph, ms = 16) {
+    if (!graph)
+        return;
+    pendingDirtyGraphs.add(graph);
+    if (pendingDirtyTimeout)
+        return;
+    pendingDirtyTimeout = setTimeout(() => {
+        pendingDirtyTimeout = null;
+        const graphs = [...pendingDirtyGraphs];
+        pendingDirtyGraphs.clear();
+        for (const g of graphs) {
+            g.setDirtyCanvas(true, true);
+        }
+    }, ms);
+}
+export function addVueNodesOnlyBadge(node, getText, options = {}) {
+    const BadgeCtor = window.LGraphBadge;
+    if (!BadgeCtor || !Array.isArray(node.badges))
+        return;
+    node.badges.push(() => {
+        const text = isVueNodesMode() ? getText() || "" : "";
+        return new BadgeCtor({ text, ...options });
+    });
+}
+export function showNodePropertiesPanel(node) {
+    var _a;
+    const canvas = ((_a = LGraphCanvas.active_canvas) !== null && _a !== void 0 ? _a : app.canvas);
+    canvas === null || canvas === void 0 ? void 0 : canvas.showShowNodePanel(node);
+}
+export function addPropertiesPanelMenuItemIfMissing(node, menuOptions) {
+    if (menuOptions.some((o) => (o === null || o === void 0 ? void 0 : o.content) === "Properties Panel")) {
+        return;
+    }
+    menuOptions.push({
+        content: "Properties Panel",
+        callback: () => showNodePropertiesPanel(node),
+    });
+}
 export function addHelpMenuItem(node, content, menuOptions) {
     addMenuItemOnExtraMenuOptions(node, {
         name: "🛟 Node Help",

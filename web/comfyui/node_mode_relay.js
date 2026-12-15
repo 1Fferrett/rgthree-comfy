@@ -1,5 +1,5 @@
 import { app } from "../../scripts/app.js";
-import { PassThroughFollowing, addConnectionLayoutSupport, changeModeOfNodes, getConnectedInputNodesAndFilterPassThroughs, getConnectedOutputNodesAndFilterPassThroughs, } from "./utils.js";
+import { PassThroughFollowing, addConnectionLayoutSupport, changeModeOfNodes, getConnectedInputNodesAndFilterPassThroughs, getConnectedOutputNodesAndFilterPassThroughs, addVueNodesOnlyBadge, } from "./utils.js";
 import { wait } from "../../rgthree/common/shared_utils.js";
 import { BaseCollectorNode } from "./base_node_collector.js";
 import { NodeTypesString, stripRgthree } from "./constants.js";
@@ -44,6 +44,7 @@ class NodeModeRelay extends BaseCollectorNode {
             color_off: "#a80",
             shape: LiteGraph.ARROW_SHAPE,
         });
+        addVueNodesOnlyBadge(this, () => this.getNonDefaultMappingLabel());
         setTimeout(() => {
             this.stabilize();
         }, 500);
@@ -60,6 +61,16 @@ class NodeModeRelay extends BaseCollectorNode {
             (_a = console[n]) === null || _a === void 0 ? void 0 : _a.call(console, ...v);
             this.dispatchModeToRepeater(to);
         }
+    }
+    getNonDefaultMappingLabel() {
+        if (this.properties["on_muted_inputs"] !== "MUTE" ||
+            this.properties["on_bypassed_inputs"] !== "BYPASS" ||
+            this.properties["on_any_active_inputs"] != "ACTIVE") {
+            return (`MUTE > ${this.properties["on_muted_inputs"]}, ` +
+                `BYPASS > ${this.properties["on_bypassed_inputs"]}, ` +
+                `ACTIVE > ${this.properties["on_any_active_inputs"]}`);
+        }
+        return null;
     }
     onDrawForeground(ctx, canvas) {
         var _a;
