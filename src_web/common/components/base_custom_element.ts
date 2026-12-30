@@ -6,7 +6,7 @@ const CSS_STYLE_SHEETS_ADDED = new Map<string, HTMLLinkElement>();
 const HTML_TEMPLATE_FILES = new Map<string, string>();
 
 function getCommonPath(name: string, extension: string) {
-  return `rgthree/common/components/${name.replace("rgthree-", "").replace(/\-/g, "_")}.${extension}`;
+  return `api/rgthree/common/components/${name.replace("rgthree-", "").replace(/\-/g, "_")}.${extension}`;
 }
 
 /**

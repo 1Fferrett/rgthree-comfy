@@ -45,7 +45,8 @@ def get_file_info(file: str, model_type):
     'file': file,
     'path': file_path,
     'modified': os.path.getmtime(file_path) * 1000,  # millis
-    'imageLocal': f'/rgthree/api/{model_type}/img?file={file}' if get_img_file(file_path) else None,
+    'imageLocal':
+      f'/api/rgthree/api/{model_type}/img?file={file}' if get_img_file(file_path) else None,
     'hasInfoFile': get_info_file(file_path) is not None,
   }
 
@@ -107,6 +108,12 @@ async def get_model_info(
   if 'images' not in info_data:
     info_data['images'] = []
     should_save = True
+
+  # Older info files saved the local image url without ComfyUI's "/api" prefix, which is deprecated.
+  for img in info_data['images']:
+    if (img.get('url') or '').startswith('/rgthree/api/'):
+      img['url'] = f"/api{img['url']}"
+      should_save = True
 
   if img_next_to_file:
     if len(info_data['images']) == 0 or info_data['images'][0]['url'] != img_next_to_file:

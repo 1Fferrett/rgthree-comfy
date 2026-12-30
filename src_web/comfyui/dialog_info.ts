@@ -52,7 +52,7 @@ abstract class RgthreeInfoDialog extends RgthreeDialog {
   abstract clearModelInfo(file: string): Promise<RgthreeModelInfo | null>;
 
   private async init(file: string) {
-    const cssPromise = injectCss("rgthree/common/css/dialog_model_info.css");
+    const cssPromise = injectCss("api/rgthree/common/css/dialog_model_info.css");
     this.modelInfo = await this.getModelInfo(file);
     await cssPromise;
     this.setContent(this.getInfoContent());
@@ -362,7 +362,7 @@ abstract class RgthreeInfoDialog extends RgthreeDialog {
                 callback: async (e: PointerEvent) => {
                   if (this.modelInfo?.file) {
                     window.open(
-                      `rgthree/api/loras/info?files=${encodeURIComponent(this.modelInfo.file)}`,
+                      `api/rgthree/api/loras/info?files=${encodeURIComponent(this.modelInfo.file)}`,
                     );
                   }
                 },

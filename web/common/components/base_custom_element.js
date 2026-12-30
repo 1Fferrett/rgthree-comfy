@@ -4,7 +4,7 @@ const CSS_STYLE_SHEETS = new Map();
 const CSS_STYLE_SHEETS_ADDED = new Map();
 const HTML_TEMPLATE_FILES = new Map();
 function getCommonPath(name, extension) {
-    return `rgthree/common/components/${name.replace("rgthree-", "").replace(/\-/g, "_")}.${extension}`;
+    return `api/rgthree/common/components/${name.replace("rgthree-", "").replace(/\-/g, "_")}.${extension}`;
 }
 async function getStyleSheet(name, markupOrPath) {
     if (markupOrPath.includes("{")) {

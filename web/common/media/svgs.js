@@ -1,17 +1,10 @@
 import { createElement as $el } from "../utils_dom.js";
+import { getComfyBasePath } from "../rgthree_api.js";
 export let logoRgthree = "";
 export async function logoRgthreeAsync() {
-    var _a;
     if (logoRgthree)
         return logoRgthree;
-    let baseUrl = null;
-    if (window.location.pathname.includes("/rgthree/")) {
-        const parts = (_a = window.location.pathname.split("/rgthree/")[1]) === null || _a === void 0 ? void 0 : _a.split("/");
-        if (parts && parts.length) {
-            baseUrl = parts.map(() => "../").join("") + "rgthree";
-        }
-    }
-    baseUrl = baseUrl || "./rgthree";
+    const baseUrl = `${getComfyBasePath()}/api/rgthree`;
     return fetch(`${baseUrl}/logo_markup.svg?fg=currentColor&cssClass=rgthree-logo&w=auto&h=auto`)
         .then((r) => r.text())
         .then((t) => {

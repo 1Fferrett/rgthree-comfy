@@ -429,6 +429,6 @@ rgthree-comfy adds several improvements, features, and optimizations to ComfyUI 
 
 # 📄 Link Fixer
 
-If your workflows sometimes have missing connections, or even errors on load, start up ComfyUI and go to http://127.0.0.1:8188/rgthree/link_fixer which will allow you to drop in an image or workflow json file and check for and fix any bad links.
+If your workflows sometimes have missing connections, or even errors on load, start up ComfyUI and go to http://127.0.0.1:8188/api/rgthree/link_fixer which will allow you to drop in an image or workflow json file and check for and fix any bad links.
 
 You can also enable a link fixer check in the rgthree-comfy settings to give you an alert if you load a workflow with bad linking data to start.
