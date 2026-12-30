@@ -3,16 +3,16 @@ import { api } from "../../scripts/api.js";
 import { SERVICE as CONFIG_SERVICE } from "./services/config_service.js";
 import { SERVICE as BOOKMARKS_SERVICE } from "./services/bookmarks_services.js";
 import { SERVICE as KEY_EVENT_SERVICE } from "./services/key_events_services.js";
-import { WorkflowLinkFixer } from "../../rgthree/common/link_fixer.js";
-import { injectCss, wait } from "../../rgthree/common/shared_utils.js";
+import { WorkflowLinkFixer } from "../../api/rgthree/common/link_fixer.js";
+import { injectCss, wait } from "../../api/rgthree/common/shared_utils.js";
 import { replaceNode, waitForCanvas, waitForGraph } from "./utils.js";
 import { NodeTypesString, addRgthree, getNodeTypeStrings } from "./constants.js";
-import { rgthreeApi } from "../../rgthree/common/rgthree_api.js";
-import { RgthreeProgressBar } from "../../rgthree/common/progress_bar.js";
+import { rgthreeApi } from "../../api/rgthree/common/rgthree_api.js";
+import { RgthreeProgressBar } from "../../api/rgthree/common/progress_bar.js";
 import { RgthreeConfigDialog } from "./config.js";
 import { LOGGER, LogLevel } from "./services/logger_service.js";
-import { iconGear, iconNode, iconReplace, iconStarFilled, logoRgthree, } from "../../rgthree/common/media/svgs.js";
-import { createElement, queryAll, query } from "../../rgthree/common/utils_dom.js";
+import { iconGear, iconNode, iconReplace, iconStarFilled, logoRgthree, } from "../../api/rgthree/common/media/svgs.js";
+import { createElement, queryAll, query } from "../../api/rgthree/common/utils_dom.js";
 const LogLevelKeyToLogLevel = {
     IMPORTANT: LogLevel.IMPORTANT,
     ERROR: LogLevel.ERROR,
@@ -25,7 +25,8 @@ let GLOBAL_LOG_LEVEL = LogLevel.ERROR;
 const apiURL = api.apiURL;
 api.apiURL = function (route) {
     if (route.includes("rgthree/")) {
-        return (this.api_base + "/" + route).replace(/\/\//g, "/");
+        const path = ("/" + route).replace(/\/\//g, "/");
+        return this.api_base + (path.startsWith("/api/") ? path : "/api" + path);
     }
     return apiURL.apply(this, arguments);
 };
@@ -500,7 +501,7 @@ class Rgthree extends EventTarget {
                     : WorkflowLinkFixer.create(app.graph);
                 const fixBadLinksResult = fixer.check();
                 if (fixBadLinksResult.hasBadLinks) {
-                    const [n, v] = rgthree.logParts(LogLevel.WARN, `The workflow you've loaded has corrupt linking data. Open ${new URL(location.href).origin}/rgthree/link_fixer to try to fix.`);
+                    const [n, v] = rgthree.logParts(LogLevel.WARN, `The workflow you've loaded has corrupt linking data. Open ${new URL(location.href).origin}/api/rgthree/link_fixer to try to fix.`);
                     (_c = console[n]) === null || _c === void 0 ? void 0 : _c.call(console, ...v);
                     if (CONFIG_SERVICE.getConfigValue("features.show_alerts_for_corrupt_workflows")) {
                         rgthree.showMessage({
@@ -510,11 +511,11 @@ class Rgthree extends EventTarget {
                             actions: [
                                 {
                                     label: "Open fixer",
-                                    href: "/rgthree/link_fixer",
+                                    href: "/api/rgthree/link_fixer",
                                 },
                                 {
                                     label: "Fix in place",
-                                    href: "/rgthree/link_fixer",
+                                    href: "/api/rgthree/link_fixer",
                                     callback: (event) => {
                                         event.stopPropagation();
                                         event.preventDefault();

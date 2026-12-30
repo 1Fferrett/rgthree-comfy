@@ -24,6 +24,20 @@ type GetModelsResponseDetails = {
   image?: string;
 };
 
+/**
+ * Gets the base path ComfyUI is served from, without a trailing slash (so, usually, an empty string).
+ *
+ * If we're on an rgthree independant page (as we'll always use '/rgthree/' prefix) then assume the
+ * path before `/rgthree/` is the base path, minus the `/api` prefix that ComfyUI serves our routes
+ * under. If we're not, then just use the same pathname logic as the ComfyUI api.js uses.
+ */
+export function getComfyBasePath(): string {
+  const pathname = window.location.pathname;
+  return pathname.includes("/rgthree/")
+    ? pathname.split("/rgthree/")[0]!.replace(/\/api$/, "")
+    : pathname.split("/").slice(0, -1).join("/");
+}
+
 class RgthreeApi {
   private baseUrl!: string;
   private comfyBaseUrl!: string;
@@ -38,25 +52,9 @@ class RgthreeApi {
   }
 
   setBaseUrl(baseUrlArg?: string) {
-    let baseUrl = null;
-    if (baseUrlArg) {
-      baseUrl = baseUrlArg;
-    } else if (window.location.pathname.includes("/rgthree/")) {
-      // Try to find how many relatives paths we need to go back to hit ./rgthree/api
-      const parts = window.location.pathname.split("/rgthree/")[1]?.split("/");
-      if (parts && parts.length) {
-        baseUrl = parts.map(() => "../").join("") + "rgthree/api";
-      }
-    }
-    this.baseUrl = baseUrl || "./rgthree/api";
-
-    // Calculate the comfyUI api base path by checkin gif we're on an rgthree independant page (as
-    // we'll always use '/rgthree/' prefix) and, if so, assume the path before `/rgthree/` is the
-    // base path. If we're not, then just use the same pathname logic as the ComfyUI api.js uses.
-    const comfyBasePathname = location.pathname.includes("/rgthree/")
-      ? location.pathname.split("rgthree/")[0]!
-      : location.pathname;
-    this.comfyBaseUrl = comfyBasePathname.split("/").slice(0, -1).join("/");
+    this.comfyBaseUrl = getComfyBasePath();
+    // The first "/api" is ComfyUI's prefix for all routes, the second is part of our own routes.
+    this.baseUrl = baseUrlArg || `${this.comfyBaseUrl}/api/rgthree/api`;
   }
 
   apiURL(route: string) {

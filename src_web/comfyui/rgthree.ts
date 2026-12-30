@@ -51,12 +51,14 @@ let GLOBAL_LOG_LEVEL = LogLevel.ERROR;
 /**
  * At some point in Summer of 2024 ComfyUI broke third-party api calls by assuming api paths follow
  * a certain structure. However, rgthree-comfy wants an `/rgthree/` prefix for that same reason, so
- * we overwrite the apiUrl method to fix.
+ * we overwrite the apiUrl method to fix. All routes are served under ComfyUI's `/api` prefix; the
+ * unprefixed ones are deprecated.
  */
 const apiURL = api.apiURL;
 api.apiURL = function (route: string): string {
   if (route.includes("rgthree/")) {
-    return (this.api_base + "/" + route).replace(/\/\//g, "/");
+    const path = ("/" + route).replace(/\/\//g, "/");
+    return this.api_base + (path.startsWith("/api/") ? path : "/api" + path);
   }
   return apiURL.apply(this, arguments as any);
 };
@@ -730,7 +732,7 @@ class Rgthree extends EventTarget {
             LogLevel.WARN,
             `The workflow you've loaded has corrupt linking data. Open ${
               new URL(location.href).origin
-            }/rgthree/link_fixer to try to fix.`,
+            }/api/rgthree/link_fixer to try to fix.`,
           );
           console[n]?.(...v);
           if (CONFIG_SERVICE.getConfigValue("features.show_alerts_for_corrupt_workflows")) {
@@ -742,11 +744,11 @@ class Rgthree extends EventTarget {
               actions: [
                 {
                   label: "Open fixer",
-                  href: "/rgthree/link_fixer",
+                  href: "/api/rgthree/link_fixer",
                 },
                 {
                   label: "Fix in place",
-                  href: "/rgthree/link_fixer",
+                  href: "/api/rgthree/link_fixer",
                   callback: (event) => {
                     event.stopPropagation();
                     event.preventDefault();

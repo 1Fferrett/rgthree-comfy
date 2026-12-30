@@ -134,7 +134,7 @@ async function parse(code: string): Promise<Tree> {
     // @ts-ignore - Path is rewritten.
     const TreeSitter = (await import("rgthree/lib/tree-sitter.js")) as TreeSitter;
     await TreeSitter.Parser.init();
-    const lang = await TreeSitter.Language.load("rgthree/lib/tree-sitter-python.wasm");
+    const lang = await TreeSitter.Language.load("api/rgthree/lib/tree-sitter-python.wasm");
     MEMOIZED.parser = new TreeSitter.Parser() as Parser;
     MEMOIZED.parser.setLanguage(lang);
   }

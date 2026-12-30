@@ -88,7 +88,7 @@ async function parse(code) {
     if (!MEMOIZED.parser) {
         const TreeSitter = (await import("../lib/tree-sitter.js"));
         await TreeSitter.Parser.init();
-        const lang = await TreeSitter.Language.load("rgthree/lib/tree-sitter-python.wasm");
+        const lang = await TreeSitter.Language.load("api/rgthree/lib/tree-sitter-python.wasm");
         MEMOIZED.parser = new TreeSitter.Parser();
         MEMOIZED.parser.setLanguage(lang);
     }
